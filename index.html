@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from 'react';
+import { Calendar, Clock, MapPin, CheckCircle, Music, X, ChevronDown, Send, FileText, Users } from 'lucide-react';
+
+const UndanganMusdes = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showRsvpModal, setShowRsvpModal] = useState(false);
+  const [rsvpData, setRsvpData] = useState({ name: '', status: 'hadir', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+
+  // Data Mockup (Silakan disesuaikan)
+  const eventDetails = {
+    desa: "Desa Ranokomea",
+    nomorSurat: "005/12/DSM/2023",
+    tanggalSurat: "20 Oktober 2023",
+    kepalaDesa: "Bpk. iskandar wase",
+    tamu: "Bapak/Ibu Tokoh Masyarakat",
+    waktuAcara: new Date("2023-11-15T09:00:00"), // Format YYYY-MM-DDTHH:MM:SS
+    lokasi: "Balai Desa Suka Makmur, Jl. Raya Utama No. 1",
+    agenda: [
+      "Pembahasan Rencana Kerja Pemerintah Desa (RKPDes) Tahun Anggaran 2024",
+      "Evaluasi Kinerja BUMDes",
+      "Musyawarah Penanggulangan Bencana Alam",
+      "Sosialisasi Program Bantuan Langsung Tunai (BLT)",
+      "Tanya Jawab dan Lain-lain"
+    ]
+  };
+
+  // Countdown Timer Logic
+  const calculateTimeLeft = () => {
+    const difference = +eventDetails.waktuAcara - +new Date();
+    let timeLeft = {};
+
+    if (difference > 0) {
+      timeLeft = {
+        hari: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        jam: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        menit: Math.floor((difference / 1000 / 60) % 60),
+        detik: Math.floor((difference / 1000) % 60),
+      };
+    }
+    return timeLeft;
+  };
+
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+    return () => clearTimeout(timer);
+  });
+
+  const openInvitation = () => {
+    setIsOpen(true);
+    setIsPlaying(true); // Auto play music simulate
+  };
+
+  const handleRsvpChange = (e) => {
+    setRsvpData({ ...rsvpData, [e.target.name]: e.target.value });
+  };
+
+  const handleRsvpSubmit = (e) => {
+    e.preventDefault();
+    // Di sini logika kirim ke database/WhatsApp
+    setTimeout(() => {
+      setSubmitted(true);
+      setTimeout(() => setSubmitted(false), 3000);
+      setShowRsvpModal(false);
+      setRsvpData({ name: '', status: 'hadir', message: '' });
+    }, 1000);
+  };
+
+  // Komponen Helper: Kartu Countdown
+  const TimeBox = ({ val, label }) => (
+    <div className="flex flex-col items-center bg-emerald-700 text-white rounded-lg p-2 min-w-[60px] shadow-md">
+      <span className="text-xl font-bold">{val || 0}</span>
+      <span className="text-xs uppercase">{label}</span>
+    </div>
+  );
+
+  if (!isOpen) {
+    return (
+      <div 
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-cover bg-center text-white text-center px-4"
+        style={{ 
+          backgroundImage: 'linear-gradient(rgba(0, 50, 20, 0.7), rgba(0, 50, 20, 0.9)), url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80")', // Gambar Desa
+        }}
+      >
+        <div className="animate-bounce mb-4">
+          <FileText size={48} className="text-emerald-300" />
+        </div>
+        <h3 className="text-lg font-light tracking-widest mb-2">UNDANGAN RESMI</h3>
+        <h1 className="text-4xl font-bold mb-4 font-serif">Musyawarah Desa</h1>
+        <p className="text-xl mb-8 font-serif italic">{eventDetails.desa}</p>
+        
+        <div className="bg-white/20 backdrop-blur-md rounded-xl p-6 mb-8 border border-white/30 max-w-sm w-full">
+          <p className="text-sm mb-2">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+          <div className="text-2xl font-bold text-emerald-200 mb-2">{eventDetails.tamu}</div>
+          <p className="text-xs text-gray-300">Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
+        </div>
+
+        <button 
+          onClick={openInvitation}
+          className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 flex items-center gap-2"
+        >
+          <Send size={18} /> Buka Undangan
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800 pb-20 overflow-x-hidden">
+      {/* Floating Music Button (UI Only) */}
+      <button 
+        onClick={() => setIsPlaying(!isPlaying)}
+        className={`fixed top-4 right-4 z-40 p-3 rounded-full shadow-lg transition-all duration-500 ${isPlaying ? 'bg-emerald-500 text-white rotate-180' : 'bg-white text-gray-600'}`}
+      >
+        <Music size={20} className={isPlaying ? "animate-pulse" : ""} />
+      </button>
+
+      {/* Main Container */}
+      <div className="max-w-md mx-auto bg-white shadow-2xl min-h-screen relative">
+        
+        {/* Header Image */}
+        <div className="relative h-64 bg-emerald-800 rounded-b-[3rem] overflow-hidden shadow-xl">
+           <img 
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+            alt="Desa" 
+            className="w-full h-full object-cover opacity-60"
+           />
+           <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+             <img src="https://cdn-icons-png.flaticon.com/512/921/921356.png" alt="Logo" className="w-16 h-16 mb-2 filter invert drop-shadow-lg opacity-90"/>
+             <h2 className="text-2xl font-bold drop-shadow-md text-center px-4">MUSYAWARAH DESA</h2>
+             <p className="text-emerald-100 font-serif text-lg">{eventDetails.desa}</p>
+           </div>
+        </div>
+
+        {/* Content Body */}
+        <div className="px-6 py-8 space-y-8 -mt-10 relative z-10">
+          
+          {/* Salam & Intro */}
+          <div className="bg-white rounded-xl shadow-md p-6 border-t-4 border-emerald-500 text-center">
+             <p className="text-xs text-gray-400 mb-4 text-right">Nomor: {eventDetails.nomorSurat}</p>
+             <p className="font-serif italic text-lg mb-2">Assalamualaikum Wr. Wb.</p>
+             <p className="text-gray-600 text-sm leading-relaxed">
+               Dengan hormat, sehubungan dengan akan dilaksanakannya Musyawarah Desa untuk membahas kemajuan desa kita, kami mengundang Bapak/Ibu untuk hadir dalam acara tersebut.
+             </p>
+          </div>
+
+          {/* Countdown */}
+          <div className="text-center">
+            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Menuju Acara</h3>
+            <div className="flex justify-center gap-3">
+              <TimeBox val={timeLeft.hari} label="Hari" />
+              <TimeBox val={timeLeft.jam} label="Jam" />
+              <TimeBox val={timeLeft.menit} label="Mnt" />
+              <TimeBox val={timeLeft.detik} label="Dtk" />
+            </div>
+          </div>
+
+          {/* Detail Acara */}
+          <div className="space-y-4">
+            <h3 className="text-center font-bold text-emerald-800 text-xl decoration-wavy underline decoration-emerald-300">Waktu & Tempat</h3>
+            
+            <div className="bg-emerald-50 rounded-lg p-4 flex items-start gap-4">
+              <div className="bg-emerald-100 p-2 rounded-full text-emerald-600">
+                <Calendar size={24} />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 font-bold uppercase">Hari / Tanggal</p>
+                <p className="font-semibold text-gray-800">Rabu, 15 November 2023</p>
+              </div>
+            </div>
+
+            <div className="bg-emerald-50 rounded-lg p-4 flex items-start gap-4">
+              <div className="bg-emerald-100 p-2 rounded-full text-emerald-600">
+                <Clock size={24} />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 font-bold uppercase">Waktu</p>
+                <p className="font-semibold text-gray-800">09.00 WIB - Selesai</p>
+              </div>
+            </div>
+
+            <div className="bg-emerald-50 rounded-lg p-4 flex items-start gap-4">
+              <div className="bg-emerald-100 p-2 rounded-full text-emerald-600">
+                <MapPin size={24} />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 font-bold uppercase">Tempat</p>
+                <p className="font-semibold text-gray-800">{eventDetails.lokasi}</p>
+                <a href="#" className="text-xs text-emerald-600 underline mt-1 block hover:text-emerald-800">Lihat Google Maps</a>
+              </div>
+            </div>
+          </div>
+
+          {/* Agenda */}
+          <div className="bg-white border border-gray-100 rounded-xl shadow-lg p-6">
+            <h3 className="flex items-center gap-2 font-bold text-lg mb-4 text-emerald-800">
+              <FileText size={20} /> Agenda Rapat
+            </h3>
+            <ul className="space-y-3">
+              {eventDetails.agenda.map((item, idx) => (
+                <li key={idx} className="flex gap-3 text-sm text-gray-700">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">{idx + 1}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Penutup */}
+          <div className="text-center py-6">
+            <p className="text-gray-600 text-sm mb-4">
+              Kehadiran Bapak/Ibu sangat kami harapkan demi kemajuan desa kita bersama. Atas perhatiannya kami ucapkan terima kasih.
+            </p>
+            <p className="font-serif italic text-lg text-emerald-800 mb-1">Wassalamualaikum Wr. Wb.</p>
+            <div className="mt-6">
+              <p className="text-xs font-bold text-gray-400 uppercase">Hormat Kami,</p>
+              <p className="font-bold text-gray-800 mt-1">Kepala Desa {eventDetails.desa}</p>
+              <div className="h-16 w-32 mx-auto my-2 bg-contain bg-no-repeat bg-center opacity-50" style={{backgroundImage: 'url("https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Signature_sample.svg/1200px-Signature_sample.svg.png")'}}></div>
+              <p className="font-bold underline text-emerald-700">{eventDetails.kepalaDesa}</p>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Bottom Navigation / Actions */}
+        <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t p-3 flex justify-between items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-30">
+          <div className="text-xs text-gray-500 pl-2">
+            <p>Konfirmasi sebelum</p>
+            <p className="font-bold text-emerald-600">10 Nov 2023</p>
+          </div>
+          <button 
+            onClick={() => setShowRsvpModal(true)}
+            className="bg-emerald-600 text-white px-6 py-2 rounded-full font-bold shadow-lg hover:bg-emerald-700 transition flex items-center gap-2"
+          >
+            <CheckCircle size={18} /> Konfirmasi Kehadiran
+          </button>
+        </div>
+
+      </div>
+
+      {/* RSVP Modal */}
+      {showRsvpModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-sm rounded-t-2xl sm:rounded-2xl p-6 shadow-2xl animate-in slide-in-from-bottom duration-300">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <Users size={20} className="text-emerald-600"/> Form Kehadiran
+              </h3>
+              <button onClick={() => setShowRsvpModal(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button>
+            </div>
+
+            {submitted ? (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle size={32} />
+                </div>
+                <h4 className="text-lg font-bold text-gray-800">Terima Kasih!</h4>
+                <p className="text-gray-600 text-sm">Konfirmasi Anda telah kami terima.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleRsvpSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                  <input 
+                    type="text" 
+                    name="name"
+                    required
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    placeholder="Masukkan nama anda"
+                    value={rsvpData.name}
+                    onChange={handleRsvpChange}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Konfirmasi</label>
+                  <select 
+                    name="status"
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                    value={rsvpData.status}
+                    onChange={handleRsvpChange}
+                  >
+                    <option value="hadir">Akan Hadir</option>
+                    <option value="tidak_hadir">Tidak Dapat Hadir</option>
+                    <option value="ragu">Masih Ragu-ragu</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Pesan / Masukan (Opsional)</label>
+                  <textarea 
+                    name="message"
+                    rows="3"
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    placeholder="Tulis pesan untuk panitia..."
+                    value={rsvpData.message}
+                    onChange={handleRsvpChange}
+                  ></textarea>
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition shadow-md"
+                >
+                  Kirim Konfirmasi
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default UndanganMusdes;
